@@ -1320,4 +1320,18 @@ describe("a server that is still loading is not a clean file (#5487)", () => {
 		expect(row.mode).toBe("pull");
 		expect(row.behavior).toBe("n/a (pull)");
 	}, 40_000);
+
+	it("windows proof, no stub (#6104)", async () => {
+		const first = register({});
+		await touch(first, DIRTY);
+		const held = async () =>
+			[...(await service.getAllDiagnostics())]
+				.map(([key, { diags }]) => `${path.basename(key)}:${diags.length}`)
+				.sort();
+		const reads = [await held(), await held()];
+		console.log(
+			`PROOF platform=${process.platform} reads=${JSON.stringify(reads)}`,
+		);
+		expect(reads).toEqual([["main.fkr:1"], ["main.fkr:1"]]);
+	}, 30_000);
 });
